@@ -24,7 +24,7 @@ final class Exporters
 
     public static function builtIn(): self
     {
-        return new self(new CachegrindExporter(), new SpeedscopeExporter());
+        return new self(new CachegrindExporter(), new SpeedscopeExporter(), new TextExporter());
     }
 
     /** @return list<string> */

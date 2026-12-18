@@ -43,7 +43,9 @@ namespace `Filo\`, PHP ^8.1. "filo" = Italian for thread (Ariadne's thread).
   `TraceFile` (a validated v1 trace) through `CallTree` and stream to a
   resource, never building the output in memory. bin/filo requires them in
   its `export` case. New format ⇒ a class, `builtIn()`, README "Exporting
-  traces", tests.
+  traces", tests. A `fileName()` of null (text) means a format to read:
+  `filo export` prints it unless `-o` names a file. Text's layout is
+  documented as not for parsing, so it may change.
 - **`$openedPath` stays unset** for instrumented includes so `__FILE__`/
   `__DIR__` keep pointing at the real source, never the cache.
 - **Fail open**: any parse/instrumentation failure ⇒ serve the ORIGINAL file.

@@ -11,8 +11,9 @@ declare(strict_types=1);
  *   filo doctor                      check the setup: root, settings, git, opcache
  *   filo serve [port]                start the local web viewer (default 8090)
  *   filo clear                       delete traces and test artifacts
- *   filo export [<trace>] [--format=cachegrind|speedscope] [-o <file>|-]
- *                                    write a trace for PhpStorm (cachegrind) or speedscope
+ *   filo export [<trace>] [--format=cachegrind|speedscope|text] [-o <file>|-]
+ *                                    write a trace for PhpStorm (cachegrind) or speedscope,
+ *                                    or print a summary to read (text)
  *   filo breaks                      list configured breakpoints
  *   filo break "App\Foo::bar"        add a breakpoint (or path/to/File.php:42)
  *   filo unbreak "App\Foo::bar"      remove a breakpoint (or path/to/File.php:42)
@@ -266,7 +267,7 @@ switch ($cmd) {
 
     case 'export':
         // Only this command needs them: loaded here, not for every command.
-        foreach (['Exporter', 'ExportException', 'TraceFile', 'CallTree', 'CachegrindExporter', 'SpeedscopeExporter', 'Exporters', 'TraceLocator'] as $class) {
+        foreach (['Exporter', 'ExportException', 'TraceFile', 'CallTree', 'CachegrindExporter', 'SpeedscopeExporter', 'TextExporter', 'Exporters', 'TraceLocator'] as $class) {
             require_once dirname(__DIR__) . "/src/Export/{$class}.php";
         }
         ini_set('memory_limit', '-1'); // a trace decodes to several times its size on disk
@@ -296,11 +297,12 @@ switch ($cmd) {
             $locator  = new TraceLocator($outputDir);
             $path     = $locator->locate($what);
             $trace    = TraceFile::fromFile($path, $locator->nameOf($path));
-            if ($target === '-') {
+            $fileName = $exporter->fileName($trace); // null: a format to read, printed unless -o says otherwise
+            if ($target === '-' || ($target === null && $fileName === null)) {
                 $exporter->write($trace, STDOUT);
                 break;
             }
-            $target ??= $root . '/.filo/exports/' . $exporter->fileName($trace);
+            $target ??= $root . '/.filo/exports/' . $fileName;
             is_dir(dirname($target)) || mkdir(dirname($target), 0777, true);
             $out = @fopen($target, 'wb');
             if ($out === false) {
@@ -367,7 +369,7 @@ switch ($cmd) {
         echo "  filo doctor                      check the setup: root, settings, git, opcache\n";
         echo "  filo serve [port]                start the local web viewer (default 8090)\n";
         echo "  filo clear                       delete traces and test artifacts\n";
-        echo "  filo export [<trace>] [--format=cachegrind|speedscope] [-o <file>|-]\n";
+        echo "  filo export [<trace>] [--format=cachegrind|speedscope|text] [-o <file>|-]\n";
         echo "  filo breaks | break <fn>|<file:line> | unbreak <fn>|<file:line>\n";
         echo "  filo pending | show <id> | continue <id> | continue --all\n";
         echo "  filo --version\n";
