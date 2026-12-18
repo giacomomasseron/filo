@@ -399,6 +399,36 @@ the top of `server/index.php`). The trace list carries summaries only; a
 trace's events load when you open it, so big traces don't slow the list
 down. If `server/ui/` is missing, a minimal built-in page is served instead.
 
+## Using filo with AI agents
+
+filo ships a skill for coding agents, in the [Agent Skills](https://agentskills.io)
+format: [`resources/boost/skills/filo/SKILL.md`](resources/boost/skills/filo/SKILL.md).
+It tells an agent how to turn tracing on and off, find where the time goes
+with `filo export --format=text`, guard performance in tests, and read a
+function's arguments with breakpoints, and what to watch out for.
+
+- **Laravel Boost** finds it: `php artisan boost:install`, or
+  `php artisan boost:update` after you add filo, offers it along with the
+  other packages' skills.
+- **Claude Code**, and other agents that load skills from a folder: copy
+  it there. A copy doesn't follow filo's updates, so copy it again after
+  you upgrade.
+
+  ```bash
+  mkdir -p .claude/skills && cp -r vendor/giacomomasseron/filo/resources/boost/skills/filo .claude/skills/
+  ```
+
+- **Any agent**: add a line to the instructions file it reads
+  (`AGENTS.md`, `CLAUDE.md`, ...). It points at the installed copy, which
+  stays current:
+
+  ```markdown
+  Before profiling or debugging PHP performance, read vendor/giacomomasseron/filo/resources/boost/skills/filo/SKILL.md.
+  ```
+
+For agents that look filo up on the web, the website serves an
+[`llms.txt`](https://giacomomasseron.github.io/filo/llms.txt).
+
 ## Overhead
 
 Tracing is for development: a traced request runs slower, and this is how
