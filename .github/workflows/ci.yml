@@ -48,7 +48,7 @@ jobs:
 
       - name: Lint
         run: |
-          for f in src/*.php src/Testing/*.php src/Testing/*/*.php bootstrap.php bin/filo server/index.php; do php -l "$f"; done
+          for f in src/*.php src/Export/*.php src/Testing/*.php src/Testing/*/*.php bootstrap.php bin/filo server/index.php; do php -l "$f"; done
 
       - name: Smoke test
         run: FILO_ENABLED=1 php -d opcache.enable_cli=0 examples/smoke.php
@@ -90,7 +90,7 @@ jobs:
 
       - name: Lint
         run: |
-          for f in src/*.php src/Testing/*.php src/Testing/*/*.php bootstrap.php bin/filo server/index.php; do php -l "$f"; done
+          for f in src/*.php src/Export/*.php src/Testing/*.php src/Testing/*/*.php bootstrap.php bin/filo server/index.php; do php -l "$f"; done
 
       # Runtime deps only: the dev tooling (Pest 2+, paratest) requires PHP >= 8.2,
       # and --no-dev still RESOLVES require-dev, so install from the lock instead.
@@ -99,6 +99,11 @@ jobs:
 
       - name: Smoke test
         run: FILO_ENABLED=1 php -d opcache.enable_cli=0 examples/smoke.php
+
+      # The exporters' tests run on 8.2+ only: run each format once on 8.1,
+      # on the trace the smoke test left in .filo/traces.
+      - name: Export the smoke trace
+        run: for f in cachegrind speedscope text; do php bin/filo export --format=$f -o - > /dev/null; done
 
   phpstan:
     name: PHPStan (level 8)
