@@ -27,7 +27,9 @@ final class ExportException extends RuntimeException
     /** @param list<string> $formats */
     public static function unknownFormat(string $format, array $formats): self
     {
-        return new self(sprintf('unknown format "%s": use %s', $format, implode(' or ', $formats)));
+        $last = array_pop($formats);
+
+        return new self(sprintf('unknown format "%s": use %s', $format, $formats === [] ? $last : implode(', ', $formats) . ' or ' . $last));
     }
 
     public static function noTraces(string $dir): self

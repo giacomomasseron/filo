@@ -69,11 +69,29 @@ test('filo export -o writes where it is told', function (): void {
         ->and(json_decode((string) file_get_contents($root . '/older.json'), true)['name'])->toBe('GET /older');
 });
 
+test('filo export --format=text prints the summary, or writes it where -o says', function (): void {
+    $root = projectWithTracesToExport();
+
+    [$code, $out] = filoExport($root, '--format=text');
+
+    expect($code)->toBe(0, $out)
+        ->and($out)->toStartWith("GET /newest\n20260915-100001-000001-bbbb.json: 0.000 ms; 2 traced calls")
+        ->toContain('Functions by self time')->toContain('  App\Repo::find  Repo.php:9')
+        ->not->toContain('wrote ')
+        ->and(is_dir($root . '/.filo/exports'))->toBeFalse();
+
+    [$code, $out] = filoExport($root, '--format=text', '-o', $root . '/summary.txt');
+
+    expect($code)->toBe(0, $out)
+        ->and($out)->toContain('wrote ' . $root . '/summary.txt')
+        ->and((string) file_get_contents($root . '/summary.txt'))->toStartWith("GET /newest\n");
+});
+
 test('filo export names the problem: an unknown format, or no such trace', function (): void {
     $root = projectWithTracesToExport();
 
     [$code, $out] = filoExport($root, '--format=pprof');
-    expect($code)->toBe(1)->and($out)->toContain('unknown format "pprof": use cachegrind or speedscope');
+    expect($code)->toBe(1)->and($out)->toContain('unknown format "pprof": use cachegrind, speedscope or text');
 
     [$code, $out] = filoExport($root, 'nope.json');
     expect($code)->toBe(1)->and($out)->toContain('no trace "nope.json"');

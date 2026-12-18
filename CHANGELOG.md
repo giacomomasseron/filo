@@ -7,6 +7,13 @@ the README's "Public API" section says what that covers.
 
 ## [Unreleased]
 
+### Added
+
+- `filo export --format=text` prints a short summary of a trace, to read
+  in the terminal or hand to a coding agent: what ran and how much of it
+  filo traced, the functions with the most self time, and the call tree
+  with repeated calls merged and the smallest left out.
+
 ## [1.2.0] - 2026-09-15
 
 ### Added

@@ -106,7 +106,7 @@ need rather than all of `vendor/`.
 vendor/bin/filo on | off       # turn tracing on/off for this project (.filo-on)
 vendor/bin/filo doctor         # check the setup: project root, settings, git, opcache
 vendor/bin/filo serve [port]   # the local web viewer, see below
-vendor/bin/filo export         # the latest trace, for PhpStorm or speedscope, see below
+vendor/bin/filo export         # the latest trace, for PhpStorm or speedscope, or as text, see below
 vendor/bin/filo clear          # delete traces and test artifacts
 vendor/bin/filo --version
 ```
@@ -115,17 +115,19 @@ The breakpoint commands are under [Breakpoints](#breakpoints).
 
 ## Exporting traces
 
-`filo export` writes a trace in a format other tools open:
+`filo export` writes a trace in a format other tools open, or sums it up
+as text:
 
 ```bash
 vendor/bin/filo export                                        # the latest request trace, as cachegrind
 vendor/bin/filo export --format=speedscope                    # the same, for speedscope
+vendor/bin/filo export --format=text                          # the same, summed up in the terminal
 vendor/bin/filo export tests/App_CheckoutTest__testPay.json   # a test's trace
 vendor/bin/filo export 20260915-101530-123456-ab12.json -o checkout.out
 ```
 
 The file goes to `.filo/exports/` unless `-o` names one (`-o -` writes it
-to stdout).
+to stdout). Text is printed, unless `-o` names a file.
 
 - **cachegrind** is what Xdebug's profiler writes: open it in PhpStorm
   (*Tools → Analyze Xdebug Profiler Snapshot*), KCachegrind or QCachegrind.
@@ -134,6 +136,37 @@ to stdout).
 - **speedscope**: drop the file on <https://www.speedscope.app>, where it
   stays in your browser. You get the whole timeline as a flame chart, plus
   left-heavy and sandwich views.
+- **text** is a summary to read in the terminal, or to hand to a coding
+  agent: what ran and how much of it filo traced, the 25 functions with
+  the most self time, and the call tree, where calls of a function from
+  the same chain of callers share a line and those under 1% of the traced
+  time are left out. Times are in ms; paths are relative to the folder the
+  trace's files share. It's meant for reading, not parsing: its layout may
+  change.
+
+```text
+GET /orders?page=1
+sample-trace.json: 17.942 ms; 45 traced calls, covering 98.0% of it
+Times are in ms and include filo's own cost, about 0.001 ms per traced call.
+Untraced code (vendor/ unless included, PHP's own functions, fn closures) counts as its caller's self time.
+Paths are relative to /app/app/.
+
+Functions by self time
+     self      %     total  calls  function
+    8.090  45.1%     8.200      1  App\Repositories\OrderRepository::paginateByUser  Repositories/OrderRepository.php:66
+    3.977  22.2%     4.202     15  App\Services\TaxCalculator::forOrder  Services/TaxCalculator.php:23
+    2.310  12.9%     2.400      1  App\Repositories\UserRepository::findForToken  Repositories/UserRepository.php:28
+…
+Call tree: calls with the same chain of callers merged, under 1% of the traced time left out
+    total      %      self  calls  function
+   17.592  98.0%     0.090      1  App\Http\Kernel::handle  Http/Kernel.php:41
+…
+   14.642  81.6%     0.145      1            App\Http\Controllers\OrderController::index  Http/Controllers/OrderController.php:34
+   12.897  71.9%     0.495      1              App\Services\OrderService::listForUser  Services/OrderService.php:51
+    8.200  45.7%     8.090      1                App\Repositories\OrderRepository::paginateByUser  Repositories/OrderRepository.php:66
+    4.202  23.4%     3.977     15                App\Services\TaxCalculator::forOrder  Services/TaxCalculator.php:23
+…
+```
 
 Times include filo's own cost per traced call (see [Overhead](#overhead)),
 and time spent in untraced code (`vendor/`, PHP's own functions, `fn`

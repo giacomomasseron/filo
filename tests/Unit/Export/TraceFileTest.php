@@ -39,10 +39,10 @@ test('a trace file read from disk keeps its duration and events', function (): v
 });
 
 test('exporters are found by format name', function (): void {
-    expect(Exporters::builtIn()->formats())->toBe(['cachegrind', 'speedscope'])
+    expect(Exporters::builtIn()->formats())->toBe(['cachegrind', 'speedscope', 'text'])
         ->and(Exporters::builtIn()->get('speedscope'))->toBeInstanceOf(SpeedscopeExporter::class)
         ->and(fn () => Exporters::builtIn()->get('pprof'))
-        ->toThrow(ExportException::class, 'unknown format "pprof": use cachegrind or speedscope');
+        ->toThrow(ExportException::class, 'unknown format "pprof": use cachegrind, speedscope or text');
 });
 
 test('the locator finds the latest trace, a trace by name, or a path', function (): void {
