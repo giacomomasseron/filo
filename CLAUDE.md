@@ -46,6 +46,14 @@ namespace `Filo\`, PHP ^8.1. "filo" = Italian for thread (Ariadne's thread).
   traces", tests. A `fileName()` of null (text) means a format to read:
   `filo export` prints it unless `-o` names a file. Text's layout is
   documented as not for parsing, so it may change.
+- **Agent skill** (`resources/boost/skills/filo/SKILL.md`, Agent Skills
+  format): how a coding agent in a user's project uses filo. It ships in
+  the package (Laravel Boost offers it; README "Using filo with AI
+  agents"), and `docs/llms.txt` links it for agents on the web. A change
+  to a CLI command, export format, setting or testing API ⇒ update it.
+  `tests/Unit/AgentSkillTest.php` fails when it names a command, format
+  or API filo lacks, or its settings table differs from `Settings`, but
+  can't tell when it misses something new.
 - **`$openedPath` stays unset** for instrumented includes so `__FILE__`/
   `__DIR__` keep pointing at the real source, never the cache.
 - **Fail open**: any parse/instrumentation failure ⇒ serve the ORIGINAL file.
@@ -95,11 +103,12 @@ namespace `Filo\`, PHP ^8.1. "filo" = Italian for thread (Ariadne's thread).
 - **Settings have one reader**: `Filo\Settings` resolves `include`,
   `exclude`, `keep` and `breakTimeout` as env var > `<root>/filo.json` >
   default. A bad value is ignored on its own (fail open) and reported by
-  `filo doctor`. New setting ⇒ add it there, to the README table and to
-  doctor's output. `FILO_ENABLED`, `FILO_CACHE_DIR`, `FILO_PROJECT_ROOT`
-  stay env-only. What gets instrumented is `Tracer::traces()`'s call:
-  `$never`, then `include` (paths), then `exclude` (substrings), all
-  compared the way `Breakpoints::pathKey()` spells paths.
+  `filo doctor`. New setting ⇒ add it there, to the README table, to the
+  agent skill's table and to doctor's output. `FILO_ENABLED`,
+  `FILO_CACHE_DIR`, `FILO_PROJECT_ROOT` stay env-only. What gets
+  instrumented is `Tracer::traces()`'s call: `$never`, then `include`
+  (paths), then `exclude` (substrings), all compared the way
+  `Breakpoints::pathKey()` spells paths.
 - **Retention**: `Tracer::prune()` keeps the newest `keep` request traces
   after every flush (shutdown and `Tracer::cycle()`); `tests/` artifacts are
   never pruned. Trace names carry microseconds, so name order = write order.

@@ -1,0 +1,17 @@
+# filo
+
+> Zero-extension PHP call tracer, an alternative to Xdebug for profiling: a `file://` stream wrapper splices timing hooks into PHP code as it loads, so it needs no PHP extension and never changes source files. Composer package `giacomomasseron/filo`, PHP 8.1+, framework-agnostic (Laravel included).
+
+Install it with `composer require --dev giacomomasseron/filo` and turn tracing on with `vendor/bin/filo on`. Run the slow request, command or test, then `vendor/bin/filo export --format=text` prints where the time went. Pest and PHPUnit assertions (`toRunUnder`, `toCall`) guard performance in tests, and entry breakpoints (`vendor/bin/filo break`) show a function's arguments at runtime.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/giacomomasseron/filo/main/README.md): install, turning tracing on, configuration, command line, exporting traces, tests and CI, breakpoints, web viewer, overhead, limits
+- [Agent skill](https://raw.githubusercontent.com/giacomomasseron/filo/main/resources/boost/skills/filo/SKILL.md): how a coding agent uses filo in a project, step by step
+- [Trace format v1](https://giacomomasseron.github.io/filo/trace-v1.schema.json): the JSON Schema of the trace files in `.filo/traces/`
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/giacomomasseron/filo/main/CHANGELOG.md)
+- [Security policy](https://raw.githubusercontent.com/giacomomasseron/filo/main/SECURITY.md)
+- [Demo](https://giacomomasseron.github.io/filo/demo.html): the web viewer on a sample trace

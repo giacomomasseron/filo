@@ -13,6 +13,12 @@ the README's "Public API" section says what that covers.
   in the terminal or hand to a coding agent: what ran and how much of it
   filo traced, the functions with the most self time, and the call tree
   with repeated calls merged and the smallest left out.
+- A skill for coding agents ships with the package,
+  `resources/boost/skills/filo/SKILL.md`: how to trace, read a trace,
+  guard performance in tests and use breakpoints. Laravel Boost offers it
+  on `boost:install`/`boost:update`; the README's "Using filo with AI
+  agents" shows how to give it to other agents. The website serves an
+  `llms.txt`.
 
 ## [1.2.0] - 2026-09-15
 
